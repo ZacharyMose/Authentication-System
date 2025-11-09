@@ -1,11 +1,11 @@
 package com.mose.oauthsystem.entity;
 
+import com.mose.oauthsystem.AuthProvider;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
-import javax.management.relation.Role;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
@@ -22,7 +22,7 @@ This is the core entity that stores user authentication and profile information
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class User{
+public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -48,7 +48,7 @@ public class User{
     * */
     @Column(name = "email_verified", nullable = false)
     @Builder.Default
-    private boolean emailVerified;
+    private boolean emailVerified = false;
 
     /*
     Account enabled flag
@@ -63,7 +63,7 @@ public class User{
     Tracks how the user registered(LOCAL, GOOGLE, GITHUBB)
     * */
     @Enumerated(EnumType.STRING)
-    @Column(name = "auth_provider",nullable = false)
+    @Column(name = "auth_provider", nullable = false)
     @Builder.Default
     private AuthProvider authProvider = AuthProvider.LOCAL;
 
@@ -86,7 +86,7 @@ public class User{
             inverseJoinColumns = @JoinColumn(name = "role_id")
     )
     @Builder.Default
-    private Set<Role> roles = new HashSet<>();
+    private Set<com.mose.oauthsystem.entity.Role> roles = new HashSet<>();
 
     /**
      * 2FA (Two-Factor Authentication) fields
@@ -142,11 +142,6 @@ public class User{
      */
     public boolean hasRole(String roleName) {
         return roles.stream()
-                .anyMatch(role -> role.getRoleName().equals(roleName));
+                .anyMatch(role -> role.getName().equals(roleName));
     }
 }
-enum AuthProvider{
-        LOCAL,
-        GOOGLE,
-        GITHUB
-    }
